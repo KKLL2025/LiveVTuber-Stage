@@ -1,0 +1,98 @@
+:root {
+    color-scheme: dark;
+    --text-main: #fff7fb;
+    --text-soft: rgba(255, 247, 251, 0.78);
+    --text-muted: rgba(255, 247, 251, 0.56);
+    --stage-bg: #140d17;
+    --panel-wash: rgba(18, 9, 18, 0.18);
+    --panel-wash-strong: rgba(18, 9, 18, 0.58);
+    --accent-pink: #ffb5de;
+    --accent-violet: #d7b8ff;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --asset-room-bg: url("../assets/ui/stream/stream-room-bg.png");
+    --asset-panel-frame: url("../assets/ui/stream/stream-chat-panel.png");
+    --asset-room-panel: url("../assets/ui/stream/stream-subtitle-panel.png");
+    --asset-danmaku-normal: url("../assets/ui/stream/stream-danmaku-normal.png");
+    --asset-danmaku-gift: url("../assets/ui/stream/stream-danmaku-gift.png");
+    --asset-danmaku-royal: url("../assets/ui/stream/stream-danmaku-royal.png");
+    --asset-danmaku-captain: url("../assets/ui/stream/stream-danmaku-captain.png");
+    --asset-stage-foreground: url("../assets/ui/stream/stream-stage-foreground.png");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: var(--sans);
+    color: var(--text-main);
+    background-color: var(--stage-bg);
+    overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.feed-list::-webkit-scrollbar,
+.studio-sidebar::-webkit-scrollbar,
+.studio-log pre::-webkit-scrollbar {
+    width: 8px;
+}
+
+.feed-list::-webkit-scrollbar-thumb,
+.studio-sidebar::-webkit-scrollbar-thumb,
+.studio-log pre::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(255, 206, 232, 0.22);
+}
+
+@keyframes room-breathe {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.012); }
+    100% { transform: scale(1); }
+}
+
+@keyframes feed-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.985);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes subtitle-enter {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes premium-glow {
+    0% { filter: drop-shadow(0 0 10px rgba(255, 162, 221, 0.14)); }
+    50% { filter: drop-shadow(0 0 28px rgba(255, 162, 221, 0.36)); }
+    100% { filter: drop-shadow(0 0 10px rgba(255, 162, 221, 0.14)); }
+}

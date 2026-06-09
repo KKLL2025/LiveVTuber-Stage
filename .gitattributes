@@ -1,0 +1,12 @@
+* text=auto
+
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.moc3 binary
+*.safetensors binary
+*.ckpt binary
+*.onnx binary

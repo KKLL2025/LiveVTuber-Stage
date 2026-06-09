@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveVTuber Studio</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/stage.css">
+    <link rel="stylesheet" href="./css/studio.css">
+    <script src="./lib/live2dcubismcore.min.js"></script>
+</head>
+<body class="studio-page">
+    <div class="studio-root">
+        <aside class="studio-sidebar">
+            <section class="studio-panel studio-hero">
+                <div class="studio-topline">
+                    <div id="status" class="status-pill disconnected">未连接</div>
+                    <a class="studio-link" href="./stage.html" target="_blank" rel="noreferrer">打开舞台页</a>
+                </div>
+                <h1>直播控制台</h1>
+                <p>测试输入、弹幕注入、预设事件和命令调试都在这里完成，右侧保持和舞台页一致的直播预览。</p>
+            </section>
+
+            <section class="studio-panel">
+                <h2>互动发送</h2>
+                <form id="composer-form" class="composer-form">
+                    <label>
+                        <span>消息类型</span>
+                        <select id="message-variant">
+                            <option value="normal">普通弹幕</option>
+                            <option value="system">系统事件</option>
+                            <option value="gift">礼物</option>
+                            <option value="captain">舰长</option>
+                            <option value="admiral">提督</option>
+                            <option value="viceroy">总督</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>用户名</span>
+                        <input id="message-user" type="text" value="观众A" autocomplete="off">
+                    </label>
+
+                    <label>
+                        <span>内容</span>
+                        <textarea id="user-input" rows="4" placeholder="输入要发送给角色或注入舞台的内容"></textarea>
+                    </label>
+
+                    <div class="button-row">
+                        <button type="submit" class="primary-button">发送到角色</button>
+                        <button type="button" id="inject-btn">仅注入舞台</button>
+                        <button type="button" id="clear-feed-btn">清空舞台流</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="studio-panel">
+                <h2>调试命令</h2>
+                <div class="button-grid">
+                    <button type="button" data-command="status">status</button>
+                    <button type="button" data-command="inner">inner</button>
+                    <button type="button" data-command="queue">queue</button>
+                    <button type="button" data-command="stage">stage</button>
+                    <button type="button" data-command="reconstruct">reconstruct</button>
+                </div>
+            </section>
+
+            <section class="studio-panel">
+                <h2>预设事件</h2>
+                <div class="button-grid">
+                    <button type="button" data-preset="normal">普通弹幕</button>
+                    <button type="button" data-preset="system">系统事件</button>
+                    <button type="button" data-preset="gift">礼物高亮</button>
+                    <button type="button" data-preset="captain">舰长弹幕</button>
+                    <button type="button" data-preset="admiral">提督弹幕</button>
+                    <button type="button" data-preset="viceroy">总督弹幕</button>
+                    <button type="button" data-preset="burst">连续刷屏</button>
+                    <button type="button" data-preset="subtitle">字幕测试</button>
+                </div>
+            </section>
+
+            <section class="studio-panel studio-summary">
+                <h2>运行摘要</h2>
+                <dl>
+                    <div>
+                        <dt>连接</dt>
+                        <dd id="summary-connection">未连接</dd>
+                    </div>
+                    <div>
+                        <dt>关注模式</dt>
+                        <dd id="summary-attention">待更新</dd>
+                    </div>
+                    <div>
+                        <dt>队列状态</dt>
+                        <dd id="summary-queue">待更新</dd>
+                    </div>
+                    <div>
+                        <dt>最近想法</dt>
+                        <dd id="summary-thought">待更新</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="studio-panel studio-log">
+                <h2>命令结果</h2>
+                <pre id="command-output">等待命令输出...</pre>
+            </section>
+        </aside>
+
+        <section class="studio-preview">
+            <div class="preview-head">
+                <span>舞台预览</span>
+                <span class="preview-note">数字键 1-9 / 0 测试表情，QWERTYUIO 测试动作，D 切换调试日志</span>
+            </div>
+
+            <div class="preview-stage">
+                <aside class="live-feed-panel live-feed-panel--preview" aria-label="直播互动预览">
+                    <div class="panel-content">
+                        <div id="message-feed" class="feed-list"></div>
+                    </div>
+                </aside>
+
+                <section class="broadcast-stage broadcast-stage--preview" aria-label="直播画面预览">
+                    <canvas id="live2d-canvas"></canvas>
+
+                    <div id="subtitle-bar" class="subtitle-bar is-hidden">
+                        <div id="subtitle-name" class="subtitle-name">
+                            <span class="subtitle-name-text">小莓</span>
+                        </div>
+                        <div class="subtitle-content">
+                            <div id="subtitle-text" class="subtitle-text"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    <script type="module" src="./js/studio.js"></script>
+</body>
+</html>

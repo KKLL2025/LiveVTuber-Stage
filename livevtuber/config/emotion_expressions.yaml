@@ -1,0 +1,445 @@
+# 情感 → 参数连续映射 + idle调制 + 表情微颤
+# 小脑读取此文件，将 emotion_tag 转化为 Live2D 参数目标值
+#
+# 参数范围参考（请根据自己的 Live2D 模型校准）：
+#   角度类: ParamAngleX/Y/Z = -30~30, ParamBodyAngleX/Y/Z = -10~10
+#   表情类: 大部分 0~1 或 -1~1
+#   详见 config/model_params_reference.txt
+#
+# transition_time = 从当前值平滑插值到目标值的时间（秒）
+# flutter = 表情微颤配置，让表情在目标值附近轻微波动，消除凝固感
+#   amplitude: 波动幅度（占参数值的比例，如0.15=在目标值±15%范围波动）
+#   speed: 波动速度（越大越快）
+
+emotions:
+  neutral:
+    transition_time: 0.6
+    params:
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      eye_r_open: 1.0
+      eye_l_open: 1.0
+      mouth_form: 0.0
+      mouth_open: 0.0
+      brow_r_y: 0.0
+      brow_l_y: 0.0
+      brow_r_angle: 0.0
+      brow_l_angle: 0.0
+      cheek: 0.0
+      head_z: 0
+    flutter:
+      amplitude: 0.08
+      speed: 0.6
+    modulation:
+      idle_amplitude: 1.0
+      idle_speed: 1.0
+      random_action_interval: [20, 40]
+
+  happy:
+    transition_time: 0.2
+    params:
+      eye_r_smile: 0.9
+      eye_l_smile: 0.9
+      eye_r_open: 0.56
+      eye_l_open: 0.56
+      mouth_form: 1.02
+      mouth_open: 0.2
+      brow_r_y: 0.14
+      brow_l_y: 0.14
+      brow_r_angle: 0.05
+      brow_l_angle: 0.05
+      cheek: 0.56
+      head_z: -1.0
+      head_y: 0.6
+    flutter:
+      amplitude: 0.15
+      speed: 3
+    modulation:
+      idle_amplitude: 1.3
+      idle_speed: 1.2
+      random_action_interval: [10, 20]
+
+  sad:
+    transition_time: 0.8
+    params:
+      eye_r_open: 0.42
+      eye_l_open: 0.42
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      eye_ball_y: -0.32
+      mouth_form: -0.42
+      mouth_open: 0.12
+      brow_r_y: -0.32
+      brow_l_y: -0.32
+      brow_r_angle: 0.34
+      brow_l_angle: -0.4
+      cheek: 0.18
+      head_y: -6
+      head_z: -5
+      body_x: -1.8
+    flutter:
+      amplitude: 0.05
+      speed: 0.4
+    modulation:
+      idle_amplitude: 0.5
+      idle_speed: 0.6
+      random_action_interval: [30, 60]
+
+  excited:
+    transition_time: 0.1
+    params:
+      eye_r_open: 1.0
+      eye_l_open: 1.0
+      eye_r_smile: 0.5
+      eye_l_smile: 0.5
+      mouth_form: 0.9
+      mouth_open: 0.35
+      brow_r_y: 0.7
+      brow_l_y: 0.7
+      brow_r_angle: 0.3
+      brow_l_angle: 0.3
+      cheek: 0.5
+      head_y: 3
+    flutter:
+      amplitude: 0.2
+      speed: 1.3
+    modulation:
+      idle_amplitude: 1.8
+      idle_speed: 1.5
+      random_action_interval: [6, 12]
+
+  shy:
+    transition_time: 0.6
+    params:
+      eye_r_open: 0.42
+      eye_l_open: 0.42
+      eye_r_smile: 0.42
+      eye_l_smile: 0.42
+      eye_ball_x: -0.42
+      eye_ball_y: -0.22
+      mouth_form: 0.22
+      mouth_open: 0.03
+      brow_r_y: -0.28
+      brow_l_y: -0.28
+      brow_r_angle: -0.22
+      brow_l_angle: -0.22
+      cheek: 1.05
+      head_z: -12
+      head_y: -4.5
+      body_x: -2.6
+    flutter:
+      amplitude: 0.1
+      speed: 0.7
+    modulation:
+      idle_amplitude: 0.7
+      idle_speed: 0.8
+      random_action_interval: [15, 30]
+
+  angry:
+    transition_time: 0.25
+    params:
+      eye_r_open: 0.72
+      eye_l_open: 0.72
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      brow_r_y: -1.0
+      brow_l_y: -1.0
+      brow_r_angle: -0.82
+      brow_l_angle: -0.82
+      mouth_form: -0.78
+      mouth_press: 0.95
+      mouth_open: 0.02
+      cheek: 0.08
+      head_y: 4.5
+      head_z: 1.5
+      body_x: 0.8
+    flutter:
+      amplitude: 0.12
+      speed: 1.1
+    modulation:
+      idle_amplitude: 1.2
+      idle_speed: 1.1
+      random_action_interval: [15, 25]
+
+  surprised:
+    transition_time: 0.15
+    params:
+      eye_r_open: 1.0
+      eye_l_open: 1.0
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      brow_r_y: 0.9
+      brow_l_y: 0.9
+      brow_r_angle: 0.4
+      brow_l_angle: 0.4
+      mouth_open: 0.5
+      mouth_form: 0.2
+      head_y: 1.5
+      body_x: -1.5
+    flutter:
+      amplitude: 0.18
+      speed: 1.2
+    modulation:
+      idle_amplitude: 1.4
+      idle_speed: 1.3
+      random_action_interval: [10, 20]
+
+  thinking:
+    transition_time: 3
+    params:
+      eye_r_open: 0.68
+      eye_l_open: 0.68
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      eye_ball_x: -0.12
+      eye_ball_y: 0.18
+      brow_r_y: 0.08
+      brow_l_y: -0.04
+      brow_r_angle: 0.06
+      brow_l_angle: -0.02
+      mouth_form: 0.08
+      mouth_open: 0.0
+      head_z: -10
+      head_y: 2.5
+    flutter:
+      amplitude: 0.1
+      speed: 0.3
+    modulation:
+      idle_amplitude: 0.7
+      idle_speed: 0.8
+      random_action_interval: [20, 40]
+
+  empathy:
+    transition_time: 0.6
+    params:
+      eye_r_smile: 0.35
+      eye_l_smile: 0.35
+      eye_r_open: 0.8
+      eye_l_open: 0.8
+      mouth_form: 0.4
+      mouth_open: 0.05
+      brow_r_y: -0.2
+      brow_l_y: -0.2
+      brow_r_angle: -0.15
+      brow_l_angle: -0.15
+      cheek: 0.15
+      head_z: 4
+      head_y: -1
+    flutter:
+      amplitude: 0.08
+      speed: 0.6
+    modulation:
+      idle_amplitude: 0.8
+      idle_speed: 0.9
+      random_action_interval: [20, 35]
+
+  love:
+    transition_time: 0.5
+    params:
+      eye_r_smile: 0.9
+      eye_l_smile: 0.9
+      eye_r_open: 0.7
+      eye_l_open: 0.7
+      mouth_form: 0.85
+      mouth_open: 0.1
+      brow_r_y: 0.3
+      brow_l_y: 0.3
+      brow_r_angle: 0.2
+      brow_l_angle: 0.2
+      cheek: 0.9
+      head_z: 4
+      head_y: -1
+      body_x: 1.5
+    flutter:
+      amplitude: 0.12
+      speed: 0.8
+    modulation:
+      idle_amplitude: 1.2
+      idle_speed: 1.1
+      random_action_interval: [12, 25]
+
+  confused:
+    transition_time: 0.4
+    params:
+      eye_r_open: 0.9
+      eye_l_open: 0.7
+      eye_r_smile: 0.0
+      eye_l_smile: 0.0
+      brow_r_y: 0.5
+      brow_l_y: -0.35
+      brow_r_angle: 0.3
+      brow_l_angle: -0.2
+      head_z: -7
+      head_y: 1
+      eye_ball_x: 0.3
+      mouth_form: -0.2
+      mouth_open: 0.1
+    flutter:
+      amplitude: 0.14
+      speed: 0.8
+    modulation:
+      idle_amplitude: 0.9
+      idle_speed: 0.9
+      random_action_interval: [15, 30]
+
+# === WAITING 状态的方向性参数 ===
+# 设计原则：
+#   1. 幅度要小（原来的1/3~1/4），waiting只是"微微有反应"，不是表达情感
+#   2. 每种类型有多个变体（_1, _2, _3），quick_react 随机选一个，避免重复感
+#   3. 变体之间在方向上有区别（左歪/右歪/微抬头/微点头），不只是参数大小不同
+#   4. transition_time 偏长（0.4-0.6s），让变化柔和，不突兀
+#
+# 如果前端找不到带编号的变体 key，应 fallback 到不带编号的基础类型
+# （emotion_mapper.py 中处理 fallback 逻辑）
+
+waiting_types:
+  # --- curious: 好奇 ---
+  waiting_curious_1:
+    transition_time: 0.5
+    params:
+      head_z: -1.5              # 轻微右歪
+      brow_r_y: 0.15
+      brow_l_y: 0.15
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+
+  waiting_curious_2:
+    transition_time: 0.5
+    params:
+      head_z: 1.5               # 轻微左歪（和_1方向相反）
+      brow_r_y: 0.1
+      brow_l_y: 0.2
+      eye_r_open: 0.9
+      eye_l_open: 0.95
+
+  waiting_curious_3:
+    transition_time: 0.5
+    params:
+      head_y: 1.5               # 微微抬头（不歪，换个方向）
+      brow_r_y: 0.2
+      brow_l_y: 0.2
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+
+  # --- excited: 开心迎接 ---
+  waiting_excited_1:
+    transition_time: 0.4
+    params:
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+      eye_r_smile: 0.15
+      eye_l_smile: 0.15
+      brow_r_y: 0.2
+      brow_l_y: 0.2
+      mouth_form: 0.05
+
+  waiting_excited_2:
+    transition_time: 0.4
+    params:
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+      eye_r_smile: 0.1
+      eye_l_smile: 0.1
+      brow_r_y: 0.15
+      brow_l_y: 0.15
+      head_y: 1
+
+  # --- concerned: 关心 ---
+  waiting_concerned_1:
+    transition_time: 0.5
+    params:
+      brow_r_y: -0.12
+      brow_l_y: -0.12
+      head_y: -1
+      eye_r_open: 0.85
+      eye_l_open: 0.85
+
+  waiting_concerned_2:
+    transition_time: 0.5
+    params:
+      brow_r_y: -0.15
+      brow_l_y: -0.1
+      brow_r_angle: -0.08
+      brow_l_angle: -0.08
+      head_z: 1.5
+      eye_r_open: 0.85
+      eye_l_open: 0.85
+
+  # --- attentive: 认真倾听 ---
+  waiting_attentive_1:
+    transition_time: 0.5
+    params:
+      head_y: 1
+      eye_r_open: 0.9
+      eye_l_open: 0.9
+      brow_r_y: 0.08
+      brow_l_y: 0.08
+
+  waiting_attentive_2:
+    transition_time: 0.5
+    params:
+      head_y: 1
+      head_z: -1
+      eye_r_open: 0.9
+      eye_l_open: 0.9
+
+  # --- alert: 警觉 ---
+  waiting_alert_1:
+    transition_time: 0.4
+    params:
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+      brow_r_y: 0.12
+      brow_l_y: 0.12
+
+  waiting_alert_2:
+    transition_time: 0.4
+    params:
+      eye_r_open: 0.95
+      eye_l_open: 0.95
+      brow_r_y: 0.1
+      brow_l_y: 0.1
+      head_y: 1
+
+  # --- neutral: 普通等待（最常触发，变体最多）---
+  waiting_neutral_1:
+    transition_time: 0.6
+    params:
+      head_z: -1              # 极轻微右歪
+      brow_r_y: 0.05
+      brow_l_y: 0.05
+
+  waiting_neutral_2:
+    transition_time: 0.6
+    params:
+      head_z: 1               # 极轻微左歪
+      brow_r_y: 0.05
+      brow_l_y: 0.08
+
+  waiting_neutral_3:
+    transition_time: 0.6
+    params:
+      head_y: 1               # 极轻微抬头（不歪）
+      eye_r_open: 0.92
+      eye_l_open: 0.92
+
+# === 行为状态对 idle 的调制 ===
+state_modulation:
+  IDLE:
+    idle_amplitude_multiplier: 1.0
+    random_actions_enabled: true
+  RECEIVING:
+    idle_amplitude_multiplier: 0.5
+    random_actions_enabled: false
+  WAITING:
+    idle_amplitude_multiplier: 0.7
+    random_actions_enabled: false
+  REACTING:
+    idle_amplitude_multiplier: 0.3
+    random_actions_enabled: false
+  SPEAKING:
+    idle_amplitude_multiplier: 0.5
+    random_actions_enabled: false
+  COOLDOWN:
+    idle_amplitude_multiplier: 0.8
+    random_actions_enabled: false

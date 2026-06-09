@@ -1,0 +1,51 @@
+Open-LLM-VTuber/
+【量贩模型】*/
+architectures/
+architectures/.obsidian/
+umem_*/
+
+# Local secrets
+*.env
+*.env.local
+livevtuber/.env
+
+# Private licensed Live2D model assets. Keep them locally only.
+livevtuber/frontend/live2d-models/**
+!livevtuber/frontend/live2d-models/
+!livevtuber/frontend/live2d-models/README.md
+livevtuber/frontend/favicon.ico
+livevtuber/frontend/model.local.json
+
+# Runtime memory, local user data, and downloaded model caches
+livevtuber/data/
+livevtuber/memory/__pycache__/
+livevtuber/.hf_home/
+livevtuber/models/
+
+# Python caches and logs
+__pycache__/
+*.pyc
+.pytest_cache/
+livevtuber/__pycache__/
+livevtuber/.pytest_cache/
+livevtuber/server_stdout.log
+livevtuber/server_stderr.log
+
+# Frontend dependencies, build output, and caches
+livevtuber/frontend/node_modules/
+livevtuber/frontend/dist/
+livevtuber/frontend/.vite/
+
+# Local visual references and temporary review artifacts
+美术素材参考图/
+art-reference-contact-sheet.png
+stream-assets-contact-sheet.png
+ui-contact-sheet.png
+vite-stage.log
+vite-stage.err.log
+
+# Large binary model artifacts should not be committed accidentally.
+*.moc3
+*.safetensors
+*.ckpt
+*.onnx

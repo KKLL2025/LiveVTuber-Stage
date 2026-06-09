@@ -1,0 +1,96 @@
+# Live2D 模型参数适配配置
+# 切换模型时需要根据自己的模型修改此文件和 emotion_expressions.yaml
+
+model_name: "local-model"
+model_path: "./frontend/live2d-models/local-model/"
+model_file: "model.model3.json"
+
+# === 标准参数（所有遵循规范的模型通用）===
+standard_params:
+  # 头部 (范围: -30 ~ 30)
+  head_x: "ParamAngleX"
+  head_y: "ParamAngleY"
+  head_z: "ParamAngleZ"
+  # 眼睛
+  eye_r_open: "ParamEyeROpen"       # 0~1
+  eye_l_open: "ParamEyeLOpen"       # 0~1
+  eye_r_smile: "ParamEyeRSmile"     # 0~1
+  eye_l_smile: "ParamEyeLSmile"     # 0~1
+  eye_ball_x: "ParamEyeBallX"       # -1~1
+  eye_ball_y: "ParamEyeBallY"       # -1~1
+  # 眉毛 (BrowRX/Angle/Form 由物理引擎自动联动)
+  brow_r_y: "ParamBrowRY"           # -1~1
+  brow_l_y: "ParamBrowLY"           # -1~1
+  # 嘴巴核心
+  mouth_open: "ParamMouthOpenY"     # 0~1 (口型同步覆盖)
+  mouth_form: "ParamMouthForm"      # -1~1 (笑=正, 嘟=负, 小脑控制)
+  # 身体 (范围: -10 ~ 10)
+  body_x: "ParamBodyAngleX"
+  body_y: "ParamBodyAngleY"
+  body_z: "ParamBodyAngleZ"
+  # 呼吸
+  breath: "ParamBreath"             # 0~1
+  # 脸红(连续参数)
+  cheek: "ParamCheek"               # 0~1
+
+# === 模型额外嘴部参数 ===
+extra_mouth:
+  mouth_funnel: "ParamMouthFunnel"
+  mouth_shrug: "ParamMouthshrug"
+  mouth_press: "ParamMouthPress"
+  mouth_pucker: "ParamMouthPucker"
+  mouth_x: "MouthX"
+
+# === 模型特殊动作参数 ===
+extra_action:
+  lean_trigger: "Param141"          # 前倾触发 (0~50)
+
+# === 美术预设表情（.exp3.json）===
+# 高阈值低频触发，由副大脑决策
+expressions:
+  love:
+    file: "爱心眼"
+    cooldown_sec: 90
+    emotion_threshold: 0.8
+    emotions: ["love", "adore"]
+  sparkle:
+    file: "星星眼"
+    cooldown_sec: 60
+    emotion_threshold: 0.7
+    emotions: ["excited", "amazed", "happy"]
+  dizzy:
+    file: "圈圈眼"
+    cooldown_sec: 120
+    emotion_threshold: 0.8
+    emotions: ["confused", "dizzy"]
+  cry:
+    file: "哭哭"
+    cooldown_sec: 120
+    emotion_threshold: 0.9
+    emotions: ["very_sad", "moved"]
+  blush:
+    file: "脸红"
+    cooldown_sec: 45
+    emotion_threshold: 0.5
+    emotions: ["shy", "embarrassed", "flattered"]
+  dark:
+    file: "脸黑"
+    cooldown_sec: 120
+    emotion_threshold: 0.8
+    emotions: ["angry", "annoyed"]
+
+# === 不用于情感的装饰预设（暂不自动触发）===
+decorative_expressions:
+  - "口罩"
+  - "拉口罩"
+  - "头发1"
+  - "头发2"
+  - "头发3"
+  - "大小变"
+  - "飞头"
+  - "水印"
+
+# === 物理引擎备注 ===
+# 物理设置通常由 Live2D SDK 自动处理：
+# 头发(前发/侧发/后发/后尾发), 帽子, 蝴蝶结, 领带,
+# 裙子, 翅膀, 胸部, 拖尾, 眉毛联动, 鼻子, 脸部, 眼睛下方, 熊

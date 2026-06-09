@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveVTuber Stage</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/stage.css">
+    <script src="./lib/live2dcubismcore.min.js"></script>
+</head>
+<body class="stage-page">
+    <div class="stage-root">
+        <aside class="live-feed-panel" aria-label="直播互动">
+            <div class="panel-content">
+                <div id="message-feed" class="feed-list"></div>
+            </div>
+        </aside>
+
+        <main class="broadcast-stage" aria-label="直播画面">
+            <canvas id="live2d-canvas"></canvas>
+
+            <div id="subtitle-bar" class="subtitle-bar is-hidden">
+                <div id="subtitle-name" class="subtitle-name">
+                    <span class="subtitle-name-text">小莓</span>
+                </div>
+                <div class="subtitle-content">
+                    <div id="subtitle-text" class="subtitle-text"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="./js/stage.js"></script>
+</body>
+</html>
