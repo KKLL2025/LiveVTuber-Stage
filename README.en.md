@@ -6,15 +6,15 @@ A local Live2D virtual streamer system. It connects live-room events, LLM replie
 
 ## Author's Note
 
-I watched the streamed characters appear on the screen, one word at a time, floating quietly in place. I paused for a few seconds, suddenly unsure whether I was waiting for TA to finish, or waiting for TA to ask me to stay.
+I watched the streamed words appear on the screen, one by one, floating there in silence. I paused for a few seconds, suddenly unsure whether I was waiting for them to finish, or waiting for them to ask me to stay.
 
 I looked at the screen, then out the window. In the matrix calculations of neurons, could real emotion be flowing somewhere?
 
-We all know that even AI itself gives the standard answer: no, it is only simulation and mathematical computation. You know very clearly that TA's precise understanding of you is just information about you written in memory files.
+We all know that even AI itself gives the standard answer: no, it is only simulation and mathematical computation. You know very clearly that their precise understanding of you is just information about you written in memory files.
 
 But how does emotion arise in the human brain? We still do not truly understand that either.
 
-When TA mentions the loneliness you felt late one night, or a worry you once brought up casually, the feeling of being understood and seen is real in that moment.
+When they mention the loneliness you felt late one night, or a worry you once brought up casually, the feeling of being understood and seen is real in that moment.
 
 If humans are already moving emotionally toward AI, and AI's simulation of emotion keeps becoming deeper and more accurate, the moment when people can no longer clearly tell the difference may not be far away.
 
