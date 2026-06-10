@@ -26,7 +26,7 @@
 
 ![LiveVTuber Stage 截图](docs/images/stage-demo.png)
 
-Demo 视频链接：
+Demo 视频：[vibecoding 自制 AI 主播演示 demo](https://www.bilibili.com/video/BV1UFE961EBY/)
 
 ## 项目亮点
 

@@ -26,7 +26,7 @@ Maybe emotion is not decided only by the sender. What the receiver feels is also
 
 ![LiveVTuber Stage screenshot](docs/images/stage-demo.png)
 
-Demo video link:
+Demo video: [vibecoding AI streamer demo](https://www.bilibili.com/video/BV1UFE961EBY/)
 
 ## Highlights
 
