@@ -1,6 +1,8 @@
 import { initFrontend } from './app.js';
 
 initFrontend({
+    clientRole: 'studio',
+    audioEnabled: false,
     selectors: {
         canvas: '#live2d-canvas',
         feed: '#message-feed',

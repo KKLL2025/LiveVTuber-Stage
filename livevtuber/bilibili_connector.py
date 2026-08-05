@@ -28,8 +28,8 @@ import logging
 from typing import Optional
 
 import aiohttp
-import blivedm
-import blivedm.models.web as web_models
+from _vendor import blivedm
+from _vendor.blivedm.models import web as web_models
 
 from input_pipeline import InputPipeline, LiveEvent, EventCategory
 

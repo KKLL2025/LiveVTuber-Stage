@@ -7,6 +7,8 @@ import os
 import sys
 import shutil
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import chromadb
@@ -24,6 +26,14 @@ TEST_DIR = os.path.join(os.path.dirname(__file__), "test_rel_tmp")
 def cleanup():
     if os.path.exists(TEST_DIR):
         shutil.rmtree(TEST_DIR)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def clean_test_storage():
+    """Keep repeated pytest runs independent from prior test artifacts."""
+    cleanup()
+    yield
+    cleanup()
 
 
 def make_manager(name: str, behavior_params=None) -> RelationshipManager:

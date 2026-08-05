@@ -1,17 +1,11 @@
-# Local Live2D Models
+# Local Live2D Model Assets
 
-中文说明：把你有权使用的 Live2D 模型放在这个目录下，例如：
+This directory is intentionally excluded from the public repository because the current Xiaomei Live2D model is a paid/licensed third-party asset.
 
-```text
-livevtuber/frontend/live2d-models/your-model/
-```
-
-然后复制 `model.local.example.json` 为 `model.local.json`，并把 `modelPath` 指向你的 `.model3.json` 文件。
-
-English: Place a Live2D model that you have the right to use in this directory, for example:
+For local development, keep your model files here:
 
 ```text
-livevtuber/frontend/live2d-models/your-model/
+livevtuber/frontend/live2d-models/xiaomei/
 ```
 
-Then copy `model.local.example.json` to `model.local.json` and point `modelPath` to your `.model3.json` file.
+The stage page loads the local model path at runtime. Public clones can still build the frontend, but they need to provide their own compatible Live2D model before the avatar can render.

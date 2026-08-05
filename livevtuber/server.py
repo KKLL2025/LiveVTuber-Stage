@@ -18,11 +18,21 @@ Phase 3 意识流引擎 + 阶段A 回应队列系统集成。
 
 import asyncio
 import json
+import math
 import sys
 import os
 import time
 import argparse
 import websockets
+
+
+LOCAL_WEB_ORIGINS = (
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
+    None,  # 允许本机 Python/自动化客户端；浏览器跨站连接始终会携带 Origin。
+)
+LOCAL_BIND_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+MAX_WS_MESSAGE_SIZE = 64 * 1024
 
 try:
     from dotenv import load_dotenv
@@ -92,9 +102,15 @@ class LiveVTuberServer:
 
     def __init__(self, host="127.0.0.1", port=8765,
                  mock_mode=False, room_id=0):
+        if host not in LOCAL_BIND_HOSTS:
+            raise ValueError(
+                f"Only loopback WebSocket hosts are supported: {sorted(LOCAL_BIND_HOSTS)}"
+            )
         self.host = host
         self.port = port
         self.clients = set()
+        self._client_roles = {}
+        self._audio_owner = None
         self.mock_mode = mock_mode
         self.room_id = room_id or int(os.environ.get("BILI_ROOM_ID", "0"))
 
@@ -212,6 +228,7 @@ class LiveVTuberServer:
 
         # ★ TTS播放安全网计时器
         self._speech_safety_timer = None
+        self._active_audio_item_id = None
 
         print(f"[初始化] 回应队列就绪 ✓")
 
@@ -240,12 +257,61 @@ class LiveVTuberServer:
 
         self.mock_source = MockEventSource() if self.mock_mode else None
 
-    def _force_speech_done(self):
-        """安全网：强制释放说话锁（防止前端未发 audio_ended 导致卡死）。"""
+    def _cancel_speech_safety_timer(self):
+        if self._speech_safety_timer:
+            self._speech_safety_timer.cancel()
+            self._speech_safety_timer = None
+
+    def _arm_speech_safety_timer(self, item_id: str, timeout: float, phase: str):
+        """为当前音频设置带队列项校验的安全网。"""
+        self._cancel_speech_safety_timer()
+        self._speech_safety_timer = asyncio.get_running_loop().call_later(
+            timeout,
+            self._force_speech_done,
+            item_id,
+            phase,
+        )
+
+    def _force_speech_done(self, item_id: str, phase: str):
+        """只释放与计时器绑定的当前音频，避免旧计时器释放新任务。"""
+        if item_id != self._active_audio_item_id:
+            return
+        print(f"[安全网] {phase}超时，强制结束音频: {item_id}")
+        self._complete_active_audio(item_id, reason=f"timeout:{phase}")
+
+    def _complete_active_audio(self, item_id: str, reason: str) -> bool:
+        """完成当前音频并释放队列说话锁。"""
+        if not item_id or item_id != self._active_audio_item_id:
+            return False
+
+        self._cancel_speech_safety_timer()
+        self._active_audio_item_id = None
         if self.response_queue.is_speaking:
-            print("[安全网] 15秒未收到 audio_ended，强制释放说话锁")
             self.response_queue.on_speech_done()
-            self.consciousness_engine.resume()
+        self.consciousness_engine.resume()
+        print(f"[音频] 已完成 {item_id} ({reason})")
+        return True
+
+    def _pick_audio_owner(self):
+        """选择已注册的 Stage 客户端作为唯一音频出口。"""
+        if self._audio_owner in self.clients:
+            return self._audio_owner
+        self._audio_owner = next(
+            (
+                client
+                for client in self.clients
+                if self._client_roles.get(client) == "stage"
+            ),
+            None,
+        )
+        return self._audio_owner
+
+    async def _send_audio_to_owner(self, payload: dict) -> bool:
+        owner = self._pick_audio_owner()
+        if owner is None:
+            return False
+        await self._send(owner, payload)
+        return owner in self.clients
 
     async def _push_feed_event(self, payload: dict):
         """将直播事件转发给前端消息流。"""
@@ -424,18 +490,24 @@ class LiveVTuberServer:
         )
 
         if audio_b64:
-            # 推送音频（前端播完后会发 audio_ended）
-            await self.broadcast({
+            # Stage 是唯一音频出口；Studio 只接收字幕、动作和状态。
+            self._active_audio_item_id = item.item_id
+            audio_dispatched = await self._send_audio_to_owner({
                 "type": "audio_play",
                 "data": audio_b64,
                 "format": "wav",
                 "queue_item_id": item.item_id,
             })
-            # ★ 安全网：如果前端15秒内没发 audio_ended，强制释放
-            # 防止浏览器自动播放策略阻止/前端crash导致队列永久卡死
-            self._speech_safety_timer = asyncio.get_event_loop().call_later(
-                15.0, self._force_speech_done
-            )
+            if audio_dispatched:
+                # 先等前端完成解码并回报真实时长。
+                self._arm_speech_safety_timer(
+                    item.item_id,
+                    timeout=15.0,
+                    phase="audio_started",
+                )
+            else:
+                print("[音频] 未连接 Stage，跳过本次音频播放")
+                self._complete_active_audio(item.item_id, reason="no_stage")
         else:
             # TTS 失败，没有音频要播，直接释放锁
             asyncio.get_event_loop().call_later(2.0, self.response_queue.on_speech_done)
@@ -1136,7 +1208,10 @@ class LiveVTuberServer:
         async with websockets.serve(
             self._handle_client,
             self.host,
-            self.port
+            self.port,
+            origins=LOCAL_WEB_ORIGINS,
+            max_size=MAX_WS_MESSAGE_SIZE,
+            max_queue=16,
         ):
             await asyncio.Future()
 
@@ -1175,27 +1250,80 @@ class LiveVTuberServer:
         except websockets.exceptions.ConnectionClosed:
             pass
         finally:
+            was_audio_owner = websocket is self._audio_owner
             self.clients.discard(websocket)
+            self._client_roles.pop(websocket, None)
+            if was_audio_owner:
+                self._audio_owner = None
+                if self._active_audio_item_id:
+                    self._complete_active_audio(
+                        self._active_audio_item_id,
+                        reason="audio_owner_disconnected",
+                    )
+                self._pick_audio_owner()
             print(f"[WS] 客户端断开 (剩余 {len(self.clients)} 个)")
 
     async def _handle_message(self, data: dict, websocket):
         """路由处理收到的消息。"""
         msg_type = data.get("type", "")
 
-        if msg_type == "user_input":
+        if msg_type == "client_hello":
+            role = str(data.get("role", "")).strip().lower()
+            if role not in {"stage", "studio"}:
+                await self._send(websocket, {
+                    "type": "client_role",
+                    "role": "unknown",
+                    "audio_owner": False,
+                    "error": "role must be stage or studio",
+                })
+                return
+
+            self._client_roles[websocket] = role
+            if role == "stage" and self._audio_owner is None:
+                self._audio_owner = websocket
+            await self._send(websocket, {
+                "type": "client_role",
+                "role": role,
+                "audio_owner": websocket is self._audio_owner,
+            })
+            print(
+                f"[WS] 客户端角色: {role} "
+                f"(audio_owner={websocket is self._audio_owner})"
+            )
+
+        elif msg_type == "user_input":
             text = data.get("text", "").strip()
             if text:
                 await self._process_turn(text, websocket)
 
+        elif msg_type == "audio_started":
+            item_id = str(data.get("queue_item_id", ""))
+            if websocket is not self._audio_owner or item_id != self._active_audio_item_id:
+                print(f"[WS] 忽略非当前音频的 audio_started: {item_id}")
+                return
+
+            try:
+                duration = float(data.get("duration", 0))
+            except (TypeError, ValueError):
+                duration = 0
+            if not math.isfinite(duration) or duration <= 0:
+                print(f"[WS] 忽略无效音频时长: {duration}")
+                return
+
+            timeout = min(max(duration + 5.0, 10.0), 300.0)
+            self._arm_speech_safety_timer(
+                item_id,
+                timeout=timeout,
+                phase="audio_ended",
+            )
+
         elif msg_type == "audio_ended":
-            # ★ 前端TTS播完了 → 释放队列的说话锁
-            # 取消安全网计时器
-            if hasattr(self, '_speech_safety_timer') and self._speech_safety_timer:
-                self._speech_safety_timer.cancel()
-                self._speech_safety_timer = None
-            self.response_queue.on_speech_done()
-            # 恢复意识流
-            self.consciousness_engine.resume()
+            item_id = str(data.get("queue_item_id", ""))
+            if websocket is not self._audio_owner:
+                print("[WS] 忽略非 Stage 音频所有者的 audio_ended")
+                return
+            if not self._complete_active_audio(item_id, reason="frontend_ended"):
+                print(f"[WS] 忽略过期的 audio_ended: {item_id}")
 
         elif msg_type == "ping":
             await self._send(websocket, {"type": "pong"})

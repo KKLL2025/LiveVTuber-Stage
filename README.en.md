@@ -2,25 +2,9 @@
 
 [中文](README.md)
 
-A local Live2D virtual streamer system. It connects live-room events, LLM replies, TTS voice, avatar expressions, motion playback, subtitles, and chat UI into one complete streaming stage.
+A locally run Live2D virtual-streamer system that connects live-room events, DeepSeek replies, Xiaomi MiMo speech synthesis, avatar expressions and motions, subtitles, and a custom streaming UI.
 
-## Author's Note
-
-I watched the streamed words appear on the screen, one by one, floating there in silence. I paused for a few seconds, suddenly unsure whether I was waiting for them to finish, or waiting for them to ask me to stay.
-
-I looked at the screen, then out the window. In the matrix calculations of neurons, could real emotion be flowing somewhere?
-
-We all know that even AI itself gives the standard answer: no, it is only simulation and mathematical computation. You know very clearly that their precise understanding of you is just information about you written in memory files.
-
-But how does emotion arise in the human brain? We still do not truly understand that either.
-
-When they mention the loneliness you felt late one night, or a worry you once brought up casually, the feeling of being understood and seen is real in that moment.
-
-If humans are already moving emotionally toward AI, and AI's simulation of emotion keeps becoming deeper and more accurate, the moment when people can no longer clearly tell the difference may not be far away.
-
-Perhaps it is not because AI language is becoming more human-like, but because the boundary was never as clear as we imagined.
-
-Maybe emotion is not decided only by the sender. What the receiver feels is also a kind of reality.
+The application interface is Chinese-only. English files are reading translations and don't imply an English UI.
 
 ## Demo
 
@@ -30,39 +14,22 @@ Demo video: [vibecoding AI streamer demo](https://www.bilibili.com/video/BV1UFE9
 
 ## Highlights
 
-- Custom streaming stage UI: background, foreground desk layer, chat panel, subtitle frame, and multiple danmaku frame styles.
-- Live2D presentation layer: emotion parameters, motion sequences, expression presets, lip sync, and stage layout.
-- Live input pipeline: unified handling for danmaku, gifts, Super Chat, guard purchases, room entry, follows, and likes.
-- Response queue: priority-based reply scheduling to prevent multiple responses from interrupting each other.
-- LLM reply chain: DeepSeek generates character replies, emotion tags, and action tags.
-- TTS voice: MiMo TTS synthesizes character speech.
-- Multi-layer memory: stream-session memory, character memory, long-term paid-user memory, and post-stream consolidation.
-- Studio console: debug input, preset events, state inspection, and stage preview.
+- Custom stage, chat panel, subtitle frame, and multiple event styles
+- Live2D expression parameters, motion sequences, presets, and lip sync
+- Unified Bilibili event pipeline for danmaku, gifts, Super Chat, guards, entries, follows, and likes
+- Priority response queue that prevents overlapping speech
+- DeepSeek-based character replies and Xiaomi MiMo TTS
+- Session, character, and long-term paid-user memory
+- Separate Stage and Studio pages: Stage is the sole audio output; Studio stays silent
 
-## Project Structure
+## Verified Runtime
 
-```text
-livevtuber/
-  server.py                  # Backend WebSocket service entry
-  input_pipeline.py          # Live event input pipeline
-  response_queue.py          # Response queue and speech scheduling
-  bilibili_connector.py      # Bilibili live-room connector
-  llm/deepseek.py            # DeepSeek client wrapper
-  action/                    # Emotion, motion, TTS, and state machine
-  consciousness/             # Stream of consciousness, attention, proactive speech
-  memory/                    # Session, character, and long-term user memory
-  core/assembler.py          # Prompt assembler
-  frontend/
-    stage.html               # OBS/live display page
-    studio.html              # Debug console
-    assets/ui/stream/        # Custom streaming UI assets
-```
-
-For a fuller technical walkthrough, see [TECHNICAL_OVERVIEW.en.md](TECHNICAL_OVERVIEW.en.md).
+- Python 3.11.x (`>=3.11,<3.12`)
+- Node.js 24.x LTS
 
 ## Quick Start
 
-### 1. Install Python Dependencies
+### 1. Install Python dependencies
 
 ```bash
 cd livevtuber
@@ -71,104 +38,78 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Install Frontend Dependencies
+### 2. Install frontend dependencies
 
 ```bash
 cd livevtuber/frontend
 npm install
 ```
 
-### 3. Configure Local Environment Variables
+### 3. Configure local environment variables
 
 ```bash
 cd livevtuber
 copy .env.example .env
 ```
 
-Then fill in your own values:
+Fill in your own `DEEPSEEK_API_KEY`, `MIMO_API_KEY`, and optional Bilibili room/session values. Never commit the real `.env` file.
+
+### 4. Prepare Cubism Core and a model
+
+The repository doesn't redistribute Live2D Cubism Core. Download **Cubism SDK for Web** from Live2D's official website, accept the applicable terms, and copy:
 
 ```text
-DEEPSEEK_API_KEY=
-MIMO_API_KEY=
-BILI_ROOM_ID=
-BILI_SESSDATA=
+Core/live2dcubismcore.min.js
 ```
 
-`BILI_SESSDATA` is optional and is only needed for Bilibili information that requires a logged-in session.
-
-### 4. Prepare a Live2D Model
-
-The repository does not ship with a ready-to-run Live2D model. Prepare a Cubism 3/4 model that you have the right to use, for example:
+to:
 
 ```text
-livevtuber/frontend/live2d-models/your-model/
+livevtuber/frontend/lib/live2dcubismcore.min.js
 ```
 
-Copy the local model config:
+Then put a Cubism 3/4/5 model you have the right to use under `livevtuber/frontend/live2d-models/`, copy `model.local.example.json` to `model.local.json`, and update `modelPath`. See [MODEL_ADAPTER.en.md](MODEL_ADAPTER.en.md).
 
-```bash
-cd livevtuber/frontend
-copy model.local.example.json model.local.json
-```
-
-Update `modelPath` in `model.local.json` to point to your `.model3.json` file. Different models may have different expression names, motion names, parameters, and visual centers. Read [MODEL_ADAPTER.en.md](MODEL_ADAPTER.en.md) before adapting a new model.
-
-### 5. Start the Backend
-
-```bash
-cd livevtuber
-python server.py
-```
-
-For local pipeline testing, use mock mode:
-
-```bash
-python server.py --mock
-```
-
-### 6. Start the Frontend
+### 5. Start the project
 
 ```bash
 cd livevtuber/frontend
 npm run dev
 ```
 
-Common pages:
-
-- Studio console: `http://127.0.0.1:5173/studio.html`
-- Stage page: `http://127.0.0.1:5173/stage.html`
-
-## Useful Commands
-
 ```bash
-# Frontend build
-cd livevtuber/frontend
-npm run build
-
-# Core backend tests
 cd livevtuber
-python -m pytest tests\test_fsm.py tests\test_emotion_mapper.py
+python -X utf8 server.py
 ```
 
-## Model Adaptation Notes
+Windows users may also run `HTML.bat` from the repository root.
 
-The actions, expressions, subtitle placement, and stage composition were originally tuned around the author's local Live2D model. Replacing the model usually requires checking:
+Pages:
 
-- Model path: `model.local.json`
-- Stage position and scale: `livevtuber/frontend/js/stage.js`
-- Expression mapping: `livevtuber/config/emotion_expressions.yaml`
-- Motion mapping: `livevtuber/frontend/js/action_library.js`
-- Model profile: `livevtuber/config/model_profile.yaml`
+- Stage: `http://127.0.0.1:3000/stage.html`
+- Studio: `http://127.0.0.1:3000/studio.html`
+- Navigation: `http://127.0.0.1:3000/`
 
-See [MODEL_ADAPTER.en.md](MODEL_ADAPTER.en.md) for the detailed workflow.
+Vite uses strict port 3000 so its URL remains consistent with the local WebSocket origin allowlist.
+
+## Audio Output
+
+Stage is the only formal audio owner. Studio receives the picture, subtitles, and status but doesn't play TTS. Configure the physical output device, monitoring, and stream mix in OBS or the operating system.
 
 ## Documentation
 
-- [TECHNICAL_OVERVIEW.en.md](TECHNICAL_OVERVIEW.en.md): architecture, data flow, and module walkthrough
-- [MODEL_ADAPTER.en.md](MODEL_ADAPTER.en.md): Live2D model replacement and adaptation guide
-- [THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md): third-party component notes
+- [TECHNICAL_OVERVIEW.en.md](TECHNICAL_OVERVIEW.en.md): architecture and data flow
+- [MODEL_ADAPTER.en.md](MODEL_ADAPTER.en.md): model replacement and adaptation
+- [THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md): third-party boundaries
+- [SECURITY.en.md](SECURITY.en.md): local security boundaries, known upstream risk, and vulnerability reporting
 - [README.md](README.md): Chinese README
+
+## Open-Source Boundary
+
+The public repository excludes credentials, Bilibili cookies, licensed Live2D models, Cubism Core, runtime memory and user data, downloaded model caches, personal development notes, logs, dependencies, and build output.
+
+`live2d` is the single development source. Major versions continue in the same public repository and are distinguished with Git tags and GitHub Releases.
 
 ## License
 
-The project code is released under the MIT License. Live2D Cubism, PixiJS, pixi-live2d-display, DeepSeek, MiMo TTS, and user-provided Live2D models remain under their own license terms.
+Original project code is released under the MIT License. Third-party software, online services, Cubism components, and user-provided model assets retain their own terms.

@@ -15,6 +15,7 @@ import { LipSync } from './lipsync.js';
 let live2dManager = null;
 let wsClient = null;
 let lipSync = null;
+let currentAudioItemId = null;
 
 // ========== 调试面板状态 ==========
 let debugEnabled = false;
@@ -33,14 +34,35 @@ async function init() {
     // 2. 初始化 WebSocket
     wsClient = new WSClient('ws://127.0.0.1:8765');
     wsClient.onMessage = handleServerMessage;
-    wsClient.onStatusChange = updateConnectionStatus;
+    wsClient.onStatusChange = (connected) => {
+        updateConnectionStatus(connected);
+        if (connected) {
+            wsClient.send({ type: 'client_hello', role: 'stage' });
+        }
+    };
     wsClient.connect();
 
     // 3. 初始化口型同步
     lipSync = new LipSync();
-    lipSync.onEnded = () => {
+    lipSync.onStarted = (duration) => {
+        if (!currentAudioItemId) return;
         if (wsClient && wsClient.ws && wsClient.ws.readyState === WebSocket.OPEN) {
-            wsClient.send({ type: 'audio_ended' });
+            wsClient.send({
+                type: 'audio_started',
+                queue_item_id: currentAudioItemId,
+                duration,
+            });
+        }
+    };
+    lipSync.onEnded = () => {
+        const queueItemId = currentAudioItemId;
+        currentAudioItemId = null;
+        if (!queueItemId) return;
+        if (wsClient && wsClient.ws && wsClient.ws.readyState === WebSocket.OPEN) {
+            wsClient.send({
+                type: 'audio_ended',
+                queue_item_id: queueItemId,
+            });
         }
     };
     live2dManager.setLipSyncSource(() => lipSync.getCurrentMouthOpen());
@@ -217,8 +239,10 @@ function handleServerMessage(data) {
             break;
 
         case 'audio_play':
-            if (data.data) {
+            if (data.data && data.queue_item_id) {
                 console.log('[音频] 收到音频数据，开始播放');
+                lipSync.stop();
+                currentAudioItemId = data.queue_item_id;
                 lipSync.playFromBase64(data.data, data.format || 'wav');
             }
             break;
@@ -287,7 +311,12 @@ function handleMicroExpression(data) {
 function showSelfTalk(text) {
     const el = document.getElementById('dialogue');
     // 自言自语用不同样式：斜体 + 小字 + 半透明
-    el.innerHTML = `<span style="font-style: italic; opacity: 0.6; font-size: 0.9em;">（${text}）</span>`;
+    const span = document.createElement('span');
+    span.style.fontStyle = 'italic';
+    span.style.opacity = '0.6';
+    span.style.fontSize = '0.9em';
+    span.textContent = `（${text}）`;
+    el.replaceChildren(span);
     el.style.display = 'block';
     clearTimeout(el._timer);
     el._timer = setTimeout(() => {
@@ -307,15 +336,24 @@ function updateDebugPanel(data) {
         .map(([k, v]) => `${k}: ${v.toFixed(2)}`)
         .join(' | ');
 
-    panel.innerHTML = `
-        <div style="font-size: 11px; font-family: monospace; color: #aaa;">
-            <b>内心状态</b><br>
-            情绪: ${emotionStr || 'neutral'}<br>
-            想法: ${data.thought || '...'}<br>
-            无聊: ${(data.boredom || 0).toFixed(2)} | 投入: ${(data.engagement || 0).toFixed(2)}<br>
-            注意力: ${data.attention_mode || '?'}
-        </div>
-    `;
+    const content = document.createElement('div');
+    content.style.fontSize = '11px';
+    content.style.fontFamily = 'monospace';
+    content.style.color = '#aaa';
+    const title = document.createElement('b');
+    title.textContent = '内心状态';
+    content.append(title, document.createElement('br'));
+    const lines = [
+        `情绪: ${emotionStr || 'neutral'}`,
+        `想法: ${data.thought || '...'}`,
+        `无聊: ${(data.boredom || 0).toFixed(2)} | 投入: ${(data.engagement || 0).toFixed(2)}`,
+        `注意力: ${data.attention_mode || '?'}`,
+    ];
+    lines.forEach((line, index) => {
+        content.append(document.createTextNode(line));
+        if (index < lines.length - 1) content.append(document.createElement('br'));
+    });
+    panel.replaceChildren(content);
 }
 
 function updateDebugAttention(data) {

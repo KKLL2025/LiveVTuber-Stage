@@ -1,6 +1,8 @@
 import { initFrontend } from './app.js';
 
 initFrontend({
+    clientRole: 'stage',
+    audioEnabled: true,
     selectors: {
         canvas: '#live2d-canvas',
         feed: '#message-feed',

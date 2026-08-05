@@ -7,6 +7,8 @@ import os
 import sys
 import shutil
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from core.models import UserTrait
@@ -24,6 +26,14 @@ def make_test_sm(test_name: str) -> SemanticMemory:
 def cleanup():
     if os.path.exists(TEST_DIR):
         shutil.rmtree(TEST_DIR)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def clean_test_storage():
+    """Keep repeated pytest runs independent from prior test artifacts."""
+    cleanup()
+    yield
+    cleanup()
 
 
 # ========== 测试 ==========

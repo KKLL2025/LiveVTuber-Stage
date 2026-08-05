@@ -2,7 +2,9 @@
 
 [English](README.en.md)
 
-一个本地运行的 Live2D 虚拟主播系统。它把直播间互动、LLM 回复、TTS 语音、表情动作、字幕和弹幕 UI 组织成一个完整的直播舞台。
+一个本地运行的 Live2D 虚拟主播系统：接入直播间事件，使用 DeepSeek 生成回复，通过 MiMo TTS 合成语音，并在自制直播舞台中驱动 Live2D 表情、动作、字幕和弹幕 UI。
+
+当前程序界面只提供中文。英文文档仅用于阅读项目说明，不代表项目提供英文界面。
 
 ## 作者的话
 
@@ -30,14 +32,14 @@ Demo 视频：[vibecoding 自制 AI 主播演示 demo](https://www.bilibili.com/
 
 ## 项目亮点
 
-- 自制直播舞台 UI：背景、前景桌面、弹幕面板、字幕框和多种弹幕条素材。
-- Live2D 表现层：情绪参数、动作序列、预设表情、口型同步和舞台布局。
-- 直播输入管线：统一处理弹幕、礼物、SC、上舰、进场、关注和点赞等事件。
-- 回应队列：按互动类型和优先级调度回复，避免多条回应互相打断。
-- LLM 回复链路：使用 DeepSeek 生成角色回复、情绪标签和动作标签。
-- TTS 语音：使用小米 MiMo TTS API 合成角色语音。
-- 多层记忆：包含直播阶段记忆、角色自身记忆、付费用户长期记忆和下播固化。
-- Studio 控制台：支持调试输入、预设事件、状态查看和舞台预览。
+- 直播舞台 UI：自制背景、前景桌面、弹幕面板、字幕框和多类型弹幕条
+- Live2D 表现层：情绪参数、动作序列、预设表情、口型同步和舞台布局
+- 直播输入管线：弹幕、礼物、SC、上舰、进场、关注、点赞等事件统一处理
+- 回应队列：按优先级调度回复，避免 TTS 播放时多条回应互相打断
+- LLM 回复链路：使用 DeepSeek 生成角色回复、情绪标签和动作标签
+- TTS 语音：使用小米 MiMo TTS API 合成角色语音
+- 多层记忆：直播阶段记忆、角色自身记忆、付费用户长期记忆和下播固化
+- Studio 控制台：支持调试输入、预设事件、状态查看和舞台预览
 
 ## 项目结构
 
@@ -50,17 +52,22 @@ livevtuber/
   llm/deepseek.py            # DeepSeek 调用封装
   action/                    # 情绪、动作、TTS、状态机
   consciousness/             # 意识流、注意力、主动表达
-  memory/                    # 阶段记忆、角色记忆、用户长期记忆
+  memory/                    # 直播阶段记忆、角色记忆、用户长期记忆
   core/assembler.py          # Prompt 组装器
   frontend/
     stage.html               # OBS/直播展示页
     studio.html              # 调试控制台
-    assets/ui/stream/        # 直播 UI 素材
+    assets/ui/stream/        # 自制直播 UI 素材
 ```
 
 更完整的技术路径和模块说明见 [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md)。
 
 ## 快速开始
+
+已验证的正式运行环境：
+
+- Python 3.11.x（本项目当前只宣布支持 `>=3.11,<3.12`）
+- Node.js 24.x LTS
 
 ### 1. 安装 Python 依赖
 
@@ -85,20 +92,34 @@ cd livevtuber
 copy .env.example .env
 ```
 
-然后在 `.env` 中填写自己的配置：
+然后在 `.env` 中填入自己的配置：
 
 ```text
 DEEPSEEK_API_KEY=
 MIMO_API_KEY=
+MIMO_TTS_MODEL=mimo-v2.5-tts
+MIMO_VOICE=mimo_default
 BILI_ROOM_ID=
 BILI_SESSDATA=
 ```
 
-`BILI_SESSDATA` 是可选项，只在需要登录态的 B 站信息时使用。
+`MIMO_TTS_MODEL` 和 `MIMO_VOICE` 已提供当前官方默认值；`BILI_SESSDATA` 是可选项，用于需要登录态的 B 站信息。不要把真实 `.env` 提交到仓库。
 
 ### 4. 准备 Live2D 模型
 
-仓库不附带可直接运行的 Live2D 模型。请准备自己有权使用的 Cubism 3/4 模型，例如：
+公开仓库既不包含 Live2D 模型，也不分发受 Live2D 专有许可约束的 Cubism Core。先从 Live2D 官方下载 **Cubism SDK for Web**，接受对应许可后，把 SDK 包中的：
+
+```text
+Core/live2dcubismcore.min.js
+```
+
+复制到：
+
+```text
+livevtuber/frontend/lib/live2dcubismcore.min.js
+```
+
+详细说明见 [livevtuber/frontend/lib/README.md](livevtuber/frontend/lib/README.md)。然后准备自己有权使用的 Cubism 3/4/5 模型，例如：
 
 ```text
 livevtuber/frontend/live2d-models/your-model/
@@ -111,64 +132,68 @@ cd livevtuber/frontend
 copy model.local.example.json model.local.json
 ```
 
-把 `model.local.json` 里的 `modelPath` 改成自己的 `.model3.json` 路径。不同模型的表情名、动作名、参数和视觉中心都可能不同，适配前请阅读 [MODEL_ADAPTER.md](MODEL_ADAPTER.md)。
+把 `model.local.json` 里的 `modelPath` 改成自己的 `.model3.json` 路径。不同模型的表情名、动作名、参数和布局都不同，适配前请阅读 [MODEL_ADAPTER.md](MODEL_ADAPTER.md)。
 
-### 5. 启动后端
+### 5. 启动项目
 
-```bash
-cd livevtuber
-python server.py
-```
-
-如果只想做本地流程测试，可以使用 mock 模式：
-
-```bash
-python server.py --mock
-```
-
-### 6. 启动前端
+启动前端：
 
 ```bash
 cd livevtuber/frontend
 npm run dev
 ```
 
-常用页面：
-
-- Studio 控制台：`http://127.0.0.1:5173/studio.html`
-- 直播舞台：`http://127.0.0.1:5173/stage.html`
-
-## 常用命令
+启动后端：
 
 ```bash
-# 前端构建
-cd livevtuber/frontend
-npm run build
-
-# 后端核心测试
 cd livevtuber
-python -m pytest tests\test_fsm.py tests\test_emotion_mapper.py
+python -X utf8 server.py
 ```
 
-## 模型适配提示
+Windows 用户也可以双击根目录的 `HTML.bat` 尝试同时启动前后端。
 
-这个项目的动作、表情、字幕位置和舞台构图最初是围绕作者本地使用的 Live2D 模型调出来的。换模型通常需要重新检查：
+## 页面入口
+
+- `http://127.0.0.1:3000/stage.html`：直播舞台页，适合 OBS 捕获，也是唯一正式音频播放端
+- `http://127.0.0.1:3000/studio.html`：调试控制台，用于输入、预设事件和状态查看，默认静音
+- `http://127.0.0.1:3000/`：入口导航页
+
+Vite 已固定使用 3000 端口，端口被占用时会直接报错，避免页面端口与 WebSocket 来源白名单不一致。Stage 的物理声卡、耳机监听和直播混音由 OBS 配置，Studio 不与 Stage 抢占音频队列。
+
+## 模型适配说明
+
+当前公开版本不是“任意 Live2D 模型一键替换”的通用框架。Live2D 模型之间的 `.model3.json` 路径、表情文件、动作文件、参数命名和视觉中心差异很大，因此替换模型需要手动调整：
 
 - 模型路径：`model.local.json`
 - 舞台位置和缩放：`livevtuber/frontend/js/stage.js`
-- 表情映射：`livevtuber/config/emotion_expressions.yaml`
+- 情绪参数：`livevtuber/config/emotion_expressions.yaml`
+- 模型参数配置：`livevtuber/config/model_profile.yaml`
 - 动作映射：`livevtuber/frontend/js/action_library.js`
-- 模型 profile：`livevtuber/config/model_profile.yaml`
 
 详细步骤见 [MODEL_ADAPTER.md](MODEL_ADAPTER.md)。
 
 ## 文档
 
-- [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md)：技术路径、数据流和模块说明
-- [MODEL_ADAPTER.md](MODEL_ADAPTER.md)：Live2D 模型替换和适配指南
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方组件说明
-- [README.en.md](README.en.md)：English README
+- [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md)：完整技术路径、模块职责和数据流
+- [MODEL_ADAPTER.md](MODEL_ADAPTER.md)：替换 Live2D 模型时需要调整的内容
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方库和运行时说明
+- [SECURITY.md](SECURITY.md)：本地安全边界、已知上游风险和漏洞报告方式
+- [README.en.md](README.en.md)：英文项目说明（仅文档，程序界面仍为中文）
 
-## 许可
+## 开源边界
 
-代码以 MIT License 发布。Live2D Cubism、PixiJS、pixi-live2d-display、DeepSeek、MiMo TTS 以及用户自备的 Live2D 模型分别遵循各自的授权条款。
+不会随仓库公开的内容包括：
+
+- 真实 `.env`、API Key、B 站 Cookie、直播间私有凭证
+- 付费购买或第三方授权的 Live2D 模型
+- Live2D Cubism Core 等不允许直接在 GitHub 再分发的专有运行库
+- 本地运行记忆、用户数据、模型缓存
+- 个人开发草稿、AI 对话记录、参考图、临时截图、构建产物和日志
+
+`live2d` 是唯一开发源。后续大版本继续同步到现有正式开源仓库，用 Git 标签和 GitHub Release 区分版本；同步时只导出当前通过开源审计的文件，不携带开发仓库的私有历史。
+
+## License
+
+Code is released under the MIT License.
+
+Private model assets, credentials, local memories, development notes, and third-party licensed materials are not included.

@@ -20,13 +20,13 @@ load_dotenv()
 
 
 class TTSClient:
-    """MiMo-V2-TTS 语音合成客户端"""
+    """MiMo-V2.5-TTS 语音合成客户端"""
 
     API_URL = "https://api.xiaomimimo.com/v1/chat/completions"
-    MODEL = "mimo-v2-tts"
+    MODEL = "mimo-v2.5-tts"
 
     # 情感标签 -> MiMo style 标签
-    # 官方推荐将 style 作为 <style>...</style> 前缀直接拼到 assistant 文本前
+    # MiMo V2.5 TTS 使用括号风格描述，拼到 assistant 文本前。
     EMOTION_STYLE_MAP = {
         "neutral":   "natural bright clear",
         "happy":     "happy bright lively",
@@ -41,14 +41,15 @@ class TTSClient:
         "confused":  "confused natural slightly hesitant",
     }
 
-    def __init__(self, api_key: str = None, voice: str = "default_zh"):
+    def __init__(self, api_key: str = None, voice: str = None):
         """
         Args:
             api_key: MiMo API Key，为 None 时从环境变量读取
-            voice: 音色选择，可选 mimo_default / default_en / default_zh
+            voice: 音色选择；默认从 MIMO_VOICE 读取，否则使用 mimo_default
         """
         self.api_key = api_key or os.getenv("MIMO_API_KEY", "")
-        self.voice = voice
+        self.voice = voice or os.getenv("MIMO_VOICE", "mimo_default")
+        self.model = os.getenv("MIMO_TTS_MODEL", self.MODEL)
 
         if not self.api_key:
             print("[TTS] 警告: MIMO_API_KEY 未设置，TTS 功能不可用")
@@ -60,7 +61,7 @@ class TTSClient:
     def _build_style_prefix(self, emotion: str) -> tuple[str, str]:
         """根据情感标签构建 MiMo 官方推荐的 style 前缀。"""
         style_desc = self.EMOTION_STYLE_MAP.get(emotion, self.EMOTION_STYLE_MAP["neutral"])
-        return style_desc, f"<style>{style_desc}</style>"
+        return style_desc, f"({style_desc})"
 
     async def synthesize(
         self,
@@ -94,14 +95,14 @@ class TTSClient:
         styled_text = f"{style_prefix}{cleaned_text}"
 
         # 官方推荐：待合成文本必须放在 assistant role 中，
-        # 风格控制通过 <style>...</style> 前缀写在文本开头。
+        # 风格控制使用 MiMo-V2.5-TTS 支持的括号标签。
         messages = [{
             "role": "assistant",
             "content": styled_text,
         }]
 
         payload = {
-            "model": self.MODEL,
+            "model": self.model,
             "messages": messages,
             "audio": {
                 "format": audio_format,

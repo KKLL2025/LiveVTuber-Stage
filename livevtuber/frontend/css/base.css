@@ -48,6 +48,41 @@ button {
     cursor: pointer;
 }
 
+.runtime-setup-notice {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 6;
+    width: min(460px, calc(100% - 48px));
+    padding: 22px 24px;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(120, 221, 255, 0.38);
+    border-radius: 18px;
+    background: rgba(20, 15, 42, 0.9);
+    box-shadow: 0 18px 52px rgba(5, 4, 22, 0.46);
+    color: var(--text-main);
+    text-align: center;
+    backdrop-filter: blur(16px);
+}
+
+.runtime-setup-notice__title {
+    display: block;
+    font-size: 20px;
+}
+
+.runtime-setup-notice__detail {
+    margin: 10px 0 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.runtime-setup-notice__link {
+    color: #8fe8ff;
+    font-weight: 700;
+    text-underline-offset: 4px;
+}
+
 .feed-list::-webkit-scrollbar,
 .studio-sidebar::-webkit-scrollbar,
 .studio-log pre::-webkit-scrollbar {

@@ -8,6 +8,7 @@
  *   const lipsync = new LipSync();
  *   const mouthOpen = lipsync.getCurrentMouthOpen();  // 每帧调用
  *   lipsync.playFromBase64(base64Data, 'wav');         // 播放音频
+ *   lipsync.playFromUrl('./assets/demo-audio/demo-01.wav'); // 播放本地音频
  */
 
 export class LipSync {
@@ -27,7 +28,8 @@ export class LipSync {
         // 频率数据缓冲区
         this._freqData = null;
 
-        // 音频结束回调
+        // 音频开始/结束回调
+        this.onStarted = null;
         this.onEnded = null;
     }
 
@@ -88,6 +90,42 @@ export class LipSync {
                 audioBuffer = await this.audioContext.decodeAudioData(bytes.buffer.slice(0));
             }
 
+            await this._playAudioBuffer(audioBuffer);
+
+        } catch (e) {
+            console.error('[LipSync] 播放失败:', e);
+            this.isPlaying = false;
+        }
+    }
+
+    /**
+     * 播放本地或远程音频 URL，用于录屏 demo 的预生成语音。
+     * @param {string} url
+     * @returns {Promise<number>} 音频时长（秒），失败时返回 0
+     */
+    async playFromUrl(url) {
+        this._ensureContext();
+        this.stop();
+
+        try {
+            const response = await fetch(url, { cache: 'force-cache' });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const arrayBuffer = await response.arrayBuffer();
+            const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer.slice(0));
+            return await this._playAudioBuffer(audioBuffer);
+        } catch (e) {
+            console.error('[LipSync] URL 播放失败:', url, e);
+            this.isPlaying = false;
+            return 0;
+        }
+    }
+
+    _playAudioBuffer(audioBuffer) {
+        return new Promise((resolve) => {
+            const duration = audioBuffer.duration || 0;
+
             // 创建播放源
             this.currentSource = this.audioContext.createBufferSource();
             this.currentSource.buffer = audioBuffer;
@@ -99,16 +137,14 @@ export class LipSync {
                 this._targetMouth = 0;
                 console.log('[LipSync] 音频播放结束');
                 if (this.onEnded) this.onEnded();
+                resolve(duration);
             };
 
+            if (this.onStarted) this.onStarted(duration);
             this.currentSource.start(0);
             this.isPlaying = true;
-            console.log(`[LipSync] 开始播放, 时长: ${audioBuffer.duration.toFixed(1)}s, 采样率: ${audioBuffer.sampleRate}`);
-
-        } catch (e) {
-            console.error('[LipSync] 播放失败:', e);
-            this.isPlaying = false;
-        }
+            console.log(`[LipSync] 开始播放, 时长: ${duration.toFixed(1)}s, 采样率: ${audioBuffer.sampleRate}`);
+        });
     }
 
     /**
@@ -117,6 +153,8 @@ export class LipSync {
     stop() {
         if (this.currentSource) {
             try {
+                // 手动停止不等于自然播放完成，不能触发 audio_ended。
+                this.currentSource.onended = null;
                 this.currentSource.stop();
             } catch (e) {
                 // 可能已停止

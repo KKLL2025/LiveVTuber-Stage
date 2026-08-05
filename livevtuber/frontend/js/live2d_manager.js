@@ -19,7 +19,7 @@
  *     c. blink/lipsync 最后覆盖特定参数
  *     d. 一次性 setParameterValueByIndex 写入所有参数
  */
-import { PIXI, Live2DModel } from './pixi-setup.js';
+import { PIXI, Live2DModel, live2dSetupError } from './pixi-setup.js';
 import { ActionPlayer } from './action_player.js';
 
 export class Live2DManager {
@@ -109,6 +109,13 @@ export class Live2DManager {
     }
 
     async init() {
+        if (live2dSetupError) {
+            throw live2dSetupError;
+        }
+        if (!Live2DModel) {
+            throw new Error('Live2D 运行时尚未准备。');
+        }
+
         this.app = new PIXI.Application({
             view: this.canvas,
             resizeTo: this.viewportElement,
@@ -122,11 +129,11 @@ export class Live2DManager {
             const modelPath = await this._resolveModelPath();
             this.model = await Live2DModel.from(
                 modelPath,
-                { autoInteract: false }
+                { autoHitTest: false, autoFocus: false }
             );
         } catch (e) {
-            console.error('[Live2D] 模型加载失败:', e);
-            return;
+            const detail = e instanceof Error ? e.message : String(e);
+            throw new Error(`Live2D 模型加载失败：${detail}`);
         }
 
         // pixi-live2d-display 兼容修复

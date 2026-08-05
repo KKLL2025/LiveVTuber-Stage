@@ -51,6 +51,17 @@ from typing import Optional
 from consciousness.topic_matcher import topic_matcher
 
 
+SAFE_STORAGE_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+
+def _safe_storage_id(value: str, field_name: str) -> str:
+    """验证会进入文件路径的外部 ID，阻止目录穿越和绝对路径注入。"""
+    normalized = str(value)
+    if not SAFE_STORAGE_ID.fullmatch(normalized):
+        raise ValueError(f"{field_name} 包含不安全字符")
+    return normalized
+
+
 # ============================================================
 # 可调参数
 # ============================================================
@@ -276,6 +287,7 @@ class UserMemoryManager:
 
     def _ensure_episodes_loaded(self, user_id: str):
         """确保某用户的 episodes 已懒加载到内存。"""
+        user_id = _safe_storage_id(user_id, "user_id")
         if user_id in self._episodes:
             return
 
@@ -886,6 +898,7 @@ class UserMemoryManager:
     # ============================================================
 
     def _get_user_dir(self, user_id: str) -> str:
+        user_id = _safe_storage_id(user_id, "user_id")
         path = os.path.join(self.data_dir, user_id)
         os.makedirs(path, exist_ok=True)
         return path
@@ -903,13 +916,16 @@ class UserMemoryManager:
 
     def _save_episode(self, user_id: str, episode: UserEpisode):
         episodes_dir = self._get_episodes_dir(user_id)
-        path = os.path.join(episodes_dir, f"{episode.episode_id}.json")
+        episode_id = _safe_storage_id(episode.episode_id, "episode_id")
+        path = os.path.join(episodes_dir, f"{episode_id}.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(episode.to_dict(), f, ensure_ascii=False, indent=2)
 
     def _delete_episode_file(self, user_id: str, episode: UserEpisode):
+        user_id = _safe_storage_id(user_id, "user_id")
+        episode_id = _safe_storage_id(episode.episode_id, "episode_id")
         episodes_dir = os.path.join(self.data_dir, user_id, "episodes")
-        path = os.path.join(episodes_dir, f"{episode.episode_id}.json")
+        path = os.path.join(episodes_dir, f"{episode_id}.json")
         try:
             if os.path.exists(path):
                 os.remove(path)

@@ -2,22 +2,28 @@
 
 [中文](THIRD_PARTY_NOTICES.md)
 
-The project code is released under the MIT License. At runtime, it may use third-party libraries, services, and user-provided assets. Those components remain under their own license terms.
+Original project code is released under the repository's MIT License. Third-party software, online services, and user-provided assets retain their own terms.
 
-## Main Components
+## Live2D Cubism Core Is Not Redistributed
 
-- Live2D Cubism Runtime / Core: loads and drives Live2D models.
-- PixiJS: frontend 2D rendering.
-- pixi-live2d-display: Live2D integration for PixiJS.
-- Vite: frontend development and build tooling.
-- DeepSeek API: LLM reply generation.
-- MiMo TTS API: speech synthesis.
-- Bilibili live-room interfaces: live event input.
+The application requires `live2dcubismcore.min.js`, but this public repository doesn't include it. Live2D's official documentation states that Cubism Core is governed by the Live2D Proprietary Software License Agreement and isn't published on GitHub.
 
-## User-Provided Assets
+Users must obtain Cubism Core from the official **Cubism SDK for Web**, accept the applicable agreements, and follow `livevtuber/frontend/lib/README.md`. Depending on the publisher, use, and whether the software is an Expandable Application, a Publication License Agreement may also be required. This notice describes the project boundary and isn't legal advice.
 
-To run the project, prepare a Live2D model that you have the right to use and configure your own API keys locally. Usage of models, API services, and live-platform accounts should follow the corresponding provider terms.
+## Frontend Packages
 
-## Note
+- `pixi.js` 7.4.2 — MIT License
+- `pixi-live2d-display` 0.5.0-beta — MIT License; only its Cubism 4 entry is used
+- Vite 8.2.0 — MIT License; development and build tooling only
 
-The repository license covers only the original project code. Third-party libraries, online services, Live2D models, and other external resources keep their original license terms.
+Exact resolved versions are recorded in `livevtuber/frontend/package-lock.json`. The repository doesn't retain the unused VAD bundle or the legacy Cubism 2 `live2d.min.js` runtime.
+
+## Python Packages
+
+Top-level Python dependencies are listed in `livevtuber/requirements.txt`. The unchanged Python sources of `blivedm` 1.1.5 are vendored under `livevtuber/_vendor/blivedm/` from commit `5e01cdfa759a2fb5fdbe6db671cd8acd4e796d73`. Its upstream MIT License and provenance are preserved in that directory. The project supplies audited aiohttp, Brotli, pure-protobuf, and yarl runtime versions instead of the upstream package's outdated dependency limits.
+
+`chromadb 1.5.9` currently has an unfixed advisory for a remote server endpoint. This project doesn't start the Chroma HTTP server and uses in-process clients only. See [SECURITY.en.md](SECURITY.en.md) for the complete boundary.
+
+## Services and User Assets
+
+DeepSeek, Xiaomi MiMo, Bilibili interfaces, and user-supplied Live2D models aren't licensed by this repository. Users must follow the current terms of each service and asset provider.

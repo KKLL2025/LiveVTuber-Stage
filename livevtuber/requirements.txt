@@ -1,8 +1,15 @@
+# Official runtime: Python >=3.11,<3.12
 openai>=1.0
 pyyaml>=6.0
-chromadb>=0.4
+chromadb==1.5.9
 scikit-learn>=1.3
 numpy>=1.24
 pytest>=7.0
 python-dotenv>=1.0
 jieba>=0.42
+aiohttp==3.14.3
+brotli==1.2.0
+pure-protobuf==3.1.5
+yarl>=1.17,<2
+websockets==16.0
+# blivedm 1.1.5 is vendored under _vendor/blivedm from the audited upstream commit.

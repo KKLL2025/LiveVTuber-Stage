@@ -6,13 +6,15 @@
 
 ## 需要准备什么
 
+先按照 [livevtuber/frontend/lib/README.md](livevtuber/frontend/lib/README.md) 从 Live2D 官方 SDK 准备 `live2dcubismcore.min.js`。公开仓库不直接分发该专有运行库。
+
 请把自己有权使用的 Live2D 模型放在：
 
 ```text
 livevtuber/frontend/live2d-models/your-model/
 ```
 
-一个常见的 Cubism 3/4 模型目录通常包含：
+一个常见的 Cubism 3/4/5 模型目录通常包含：
 
 - `.model3.json` 入口文件
 - `.moc3` 模型文件
@@ -48,13 +50,7 @@ copy model.local.example.json model.local.json
 
 ## 舞台位置和比例
 
-舞台页的模型位置在：
-
-```text
-livevtuber/frontend/js/stage.js
-```
-
-重点调整：
+舞台页的模型位置在 `livevtuber/frontend/js/stage.js`，重点调整：
 
 - `x`：水平位置
 - `y`：垂直位置
@@ -78,12 +74,12 @@ livevtuber/frontend/js/live2d_manager.js
 
 ## 建议适配流程
 
-1. 把模型目录放进 `livevtuber/frontend/live2d-models/`。
-2. 打开 `.model3.json`，确认表情和动作文件名。
-3. 配置 `model.local.json`。
-4. 先只启动前端，打开 `studio.html` 确认模型能加载。
-5. 逐个测试表情，更新 `emotion_expressions.yaml`。
-6. 逐个测试动作，更新动作映射。
+1. 从 Live2D 官方 SDK 准备 Cubism Core。
+2. 把模型目录放进 `livevtuber/frontend/live2d-models/`。
+3. 打开 `.model3.json`，确认表情和动作文件名。
+4. 配置 `model.local.json`。
+5. 启动前端，打开 `studio.html` 确认模型能加载。
+6. 逐个测试表情和动作，更新映射配置。
 7. 打开 `stage.html` 调整 `live2dLayout`。
 8. 运行 `npm run build` 确认前端构建正常。
 
@@ -101,5 +97,3 @@ python patch_model3.py --model-dir frontend/live2d-models/your-model --model-fil
 ## 当前限制
 
 这个仓库目前更接近一个完成度较高的个人作品，而不是通用 Live2D 模型抽象层。代码展示了从直播事件到 LLM、TTS、记忆系统和舞台表现的完整链路，但换模型仍然需要手动适配。
-
-这个取舍是有意保留的：它让项目结构更直接，也避免把模型差异过早抽象成复杂配置系统。

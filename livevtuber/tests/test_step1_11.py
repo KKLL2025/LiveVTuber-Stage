@@ -9,6 +9,8 @@ import sys
 import shutil
 import uuid
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import chromadb
@@ -34,6 +36,14 @@ def make_test_em(test_name: str) -> EpisodicMemory:
 def cleanup_all():
     if os.path.exists(TEST_BASE):
         shutil.rmtree(TEST_BASE)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def clean_test_storage():
+    """Keep repeated pytest runs independent from prior test artifacts."""
+    cleanup_all()
+    yield
+    cleanup_all()
 
 
 # ========== 测试函数 ==========

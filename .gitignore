@@ -16,6 +16,10 @@ livevtuber/frontend/live2d-models/**
 livevtuber/frontend/favicon.ico
 livevtuber/frontend/model.local.json
 
+# Live2D Cubism Core is proprietary and must be obtained from the official SDK.
+livevtuber/frontend/lib/*.js
+!livevtuber/frontend/lib/README.md
+
 # Runtime memory, local user data, and downloaded model caches
 livevtuber/data/
 livevtuber/memory/__pycache__/
@@ -28,6 +32,7 @@ __pycache__/
 .pytest_cache/
 livevtuber/__pycache__/
 livevtuber/.pytest_cache/
+livevtuber/tests/test_*_tmp/
 livevtuber/server_stdout.log
 livevtuber/server_stderr.log
 
@@ -35,6 +40,13 @@ livevtuber/server_stderr.log
 livevtuber/frontend/node_modules/
 livevtuber/frontend/dist/
 livevtuber/frontend/.vite/
+livevtuber/frontend/.npm-cache/
+livevtuber/.uv-cache/
+livevtuber/.pip-audit-cache/
+.npm-cache/
+.uv-cache/
+.pip-audit-cache/
+output/
 
 # Local visual references and temporary review artifacts
 美术素材参考图/

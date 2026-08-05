@@ -131,6 +131,137 @@ const PRESET_EVENTS = {
     }),
 };
 
+const DEMO_SHOWCASE_TIMELINE = [
+    {
+        at: 0,
+        audio: './assets/demo-audio/demo-01.wav',
+        run: (state) => {
+            clearFeed(state);
+            applyDemoEmotion(state, '0');
+            emitLocalSubtitle(state, '晚上好，欢迎来到小莓的歌回直播间。今天跑一遍完整舞台流程。', 'speech', '小莓');
+        },
+    },
+    {
+        at: 1800,
+        feed: { variant: 'system', user: '系统', text: '月色河流 进入直播间' },
+        emotion: '8',
+        action: 'tilt_head',
+    },
+    {
+        at: 3600,
+        feed: { variant: 'normal', user: '薄荷奶盖', text: '今天这个直播间背景好漂亮，弹幕框也终于不像临时页面了。' },
+        subtitle: '这次重点展示舞台、弹幕、字幕和 Live2D 表现。',
+        audio: './assets/demo-audio/demo-02.wav',
+        emotion: '1',
+        action: 'nod',
+    },
+    {
+        at: 7600,
+        feed: { variant: 'gift', user: '甜心软糖喵', text: '送出 小心心 x30' },
+        subtitle: '谢谢小心心，我先放进今天的开心缓存里。',
+        audio: './assets/demo-audio/demo-03.wav',
+        emotion: '9',
+        action: 'excited_bounce',
+    },
+    {
+        at: 11800,
+        feed: { variant: 'captain', user: '黑巧克力骑士', text: '舰长到场，今天也来陪你直播。' },
+        subtitle: '舰长欢迎回来，你一来弹幕区就热闹了。',
+        audio: './assets/demo-audio/demo-04.wav',
+        emotion: '1',
+        action: 'lean_forward',
+    },
+    {
+        at: 16000,
+        feed: { variant: 'admiral', user: '糖雾指挥官', text: '提督弹幕：能不能展示一下长文本会不会溢出？' },
+        subtitle: '长文本测试：字号会自动缩小，不会溢出弹幕框。',
+        audio: './assets/demo-audio/demo-05.wav',
+        emotion: '7',
+        action: 'tilt_head',
+    },
+    {
+        at: 20200,
+        feed: {
+            variant: 'viceroy',
+            user: '绯月总督',
+            text: '总督弹幕：今晚的舞台光效、前景遮挡、字幕层级和弹幕消失动画都一起看一下。',
+        },
+        subtitle: '现在快速刷一组互动，看看不同弹幕类型。',
+        audio: './assets/demo-audio/demo-06.wav',
+        emotion: '6',
+        action: 'blink_surprised',
+    },
+    {
+        at: 24800,
+        run: (state) => runDemoFeedBurst(state),
+    },
+    {
+        at: 28600,
+        subtitle: '弹幕多时，队列会优先回应礼物和舰长。',
+        audio: './assets/demo-audio/demo-07.wav',
+        emotion: '3',
+        action: 'excited_bounce',
+    },
+    {
+        at: 33500,
+        feed: { variant: 'normal', user: '深夜观众', text: '如果没人说话的时候，主播会自己想事情吗？' },
+        subtitle: '（会的。安静时，我也会把刚才的互动留在心里。）',
+        subtitleMode: 'thought',
+        audio: './assets/demo-audio/demo-08.wav',
+        emotion: '8',
+        action: 'sigh',
+    },
+    {
+        at: 39000,
+        feed: { variant: 'normal', user: '星尘汽水', text: '那你现在在想什么？' },
+        subtitle: '我在想，被看见的不只是画面，也包括慢慢累积的记忆。',
+        audio: './assets/demo-audio/demo-09.wav',
+        emotion: '8',
+        action: 'tilt_head',
+    },
+    {
+        at: 44400,
+        feed: { variant: 'gift', user: '草莓奶泡', text: '送出 血月玫瑰 x99' },
+        subtitle: '哇，血月玫瑰！今晚的收尾突然隆重起来了。',
+        audio: './assets/demo-audio/demo-10.wav',
+        emotion: '9',
+        action: 'excited_bounce',
+    },
+    {
+        at: 49500,
+        feed: { variant: 'normal', user: '录屏检查员', text: '字幕框现在在桌面上层，人物也没有奇怪地被截断。' },
+        subtitle: '这就是最终舞台层级：人物、桌面和字幕都对齐了。',
+        audio: './assets/demo-audio/demo-11.wav',
+        emotion: '1',
+        action: 'nod',
+    },
+    {
+        at: 54800,
+        subtitle: '今天的 demo 到这里，感谢看到这里。',
+        audio: './assets/demo-audio/demo-12.wav',
+        emotion: '1',
+        action: 'lean_forward',
+    },
+    {
+        at: 61000,
+        run: (state) => {
+            applyDemoEmotion(state, '0');
+            state.live2dManager?.stopAction();
+        },
+    },
+];
+
+const DEMO_BURST_EVENTS = [
+    { variant: 'normal', user: '小熊软糖', text: '新歌预告！！期待住了' },
+    { variant: 'system', user: '系统', text: '薄荷小兔 关注了直播间' },
+    { variant: 'normal', user: '很长名字的观众正在测试昵称截断', text: '这是一条特别特别长的普通弹幕，用来确认文字不会冲出弹幕框，也不会盖住徽章和装饰。' },
+    { variant: 'gift', user: '粉色海豚', text: '送出 玫瑰星灯 x12' },
+    { variant: 'captain', user: '夜航星', text: '舰长弹幕在紫色框里，层级和装饰都挺明显。' },
+    { variant: 'admiral', user: '糖雾指挥官', text: '提督弹幕用于测试高级互动样式。' },
+    { variant: 'viceroy', user: '绯月总督', text: '总督弹幕压轴出现，看看高亮和消失动画。' },
+    { variant: 'normal', user: '路过的猫耳控', text: '这一轮刷屏看起来很像真的直播了。' },
+];
+
 export async function initFrontend(config) {
     const state = {
         config,
@@ -139,8 +270,12 @@ export async function initFrontend(config) {
         live2dManager: null,
         wsClient: null,
         lipSync: null,
+        currentAudioItemId: null,
         subtitleTimer: null,
         microExpressionTimer: null,
+        demoTimers: [],
+        demoRunning: false,
+        demoRunId: 0,
         debugEnabled: false,
         elements: collectElements(config.selectors),
     };
@@ -149,13 +284,52 @@ export async function initFrontend(config) {
     bindLocalControls(state);
     bindKeyboardTests(state);
 
-    await initLive2D(state);
+    try {
+        await initLive2D(state);
+    } catch (error) {
+        showLive2DSetupNotice(state, error);
+        const detail = error instanceof Error ? error.message : String(error);
+        console.warn(`[Live2D] ${detail}`);
+    }
     initWebSocket(state);
 
     if (config.autoRequestStatus) {
         window.setTimeout(() => requestCommand(state, 'status'), 900);
     }
+    installDemoControls(state);
+    if (shouldAutoRunDemo(config)) {
+        window.setTimeout(() => startDemoShowcase(state), 1200);
+    }
     return state;
+}
+
+function showLive2DSetupNotice(state, error) {
+    const canvas = state.elements.canvas;
+    const container = canvas?.parentElement;
+    if (!container || container.querySelector('[data-live2d-setup-notice]')) return;
+
+    const notice = document.createElement('section');
+    notice.className = 'runtime-setup-notice';
+    notice.dataset.live2dSetupNotice = 'true';
+    notice.setAttribute('role', 'status');
+
+    const title = document.createElement('strong');
+    title.className = 'runtime-setup-notice__title';
+    title.textContent = 'Live2D 尚未就绪';
+
+    const detail = document.createElement('p');
+    detail.className = 'runtime-setup-notice__detail';
+    detail.textContent = error instanceof Error ? error.message : String(error);
+
+    const guide = document.createElement('a');
+    guide.className = 'runtime-setup-notice__link';
+    guide.href = './lib/README.md';
+    guide.target = '_blank';
+    guide.rel = 'noreferrer';
+    guide.textContent = '查看 Core 准备说明';
+
+    notice.append(title, detail, guide);
+    container.append(notice);
 }
 
 function collectElements(selectors) {
@@ -184,9 +358,25 @@ async function initLive2D(state) {
     await state.live2dManager.init();
 
     state.lipSync = new LipSync();
-    state.lipSync.onEnded = () => {
+    state.lipSync.onStarted = (duration) => {
+        if (!state.config.audioEnabled || !state.currentAudioItemId) return;
         if (state.wsClient && state.wsClient.ws && state.wsClient.ws.readyState === WebSocket.OPEN) {
-            state.wsClient.send({ type: 'audio_ended' });
+            state.wsClient.send({
+                type: 'audio_started',
+                queue_item_id: state.currentAudioItemId,
+                duration,
+            });
+        }
+    };
+    state.lipSync.onEnded = () => {
+        const queueItemId = state.currentAudioItemId;
+        state.currentAudioItemId = null;
+        if (!state.config.audioEnabled || !queueItemId) return;
+        if (state.wsClient && state.wsClient.ws && state.wsClient.ws.readyState === WebSocket.OPEN) {
+            state.wsClient.send({
+                type: 'audio_ended',
+                queue_item_id: queueItemId,
+            });
         }
     };
     state.live2dManager.setLipSyncSource(() => state.lipSync.getCurrentMouthOpen());
@@ -195,7 +385,15 @@ async function initLive2D(state) {
 function initWebSocket(state) {
     state.wsClient = new WSClient('ws://127.0.0.1:8765');
     state.wsClient.onMessage = (data) => handleServerMessage(state, data);
-    state.wsClient.onStatusChange = (connected) => updateConnectionStatus(state, connected);
+    state.wsClient.onStatusChange = (connected) => {
+        updateConnectionStatus(state, connected);
+        if (connected) {
+            state.wsClient.send({
+                type: 'client_hello',
+                role: state.config.clientRole || 'studio',
+            });
+        }
+    };
     state.wsClient.connect();
 }
 
@@ -282,6 +480,14 @@ function bindKeyboardTests(state) {
         if ((event.key === 'd' || event.key === 'D') && state.config.enableDebugToggle) {
             state.debugEnabled = !state.debugEnabled;
             console.log(`[debug] ${state.debugEnabled ? 'enabled' : 'disabled'}`);
+        }
+
+        if ((event.key === 'p' || event.key === 'P') && state.config.enableDebugToggle) {
+            startDemoShowcase(state);
+        }
+
+        if (event.key === 'Escape' && state.demoRunning) {
+            stopDemoShowcase(state);
         }
     });
 }
@@ -374,8 +580,13 @@ function handleServerMessage(state, data) {
             break;
 
         case 'audio_play':
-            if (data.data) {
-                state.lipSync?.playFromBase64(data.data, data.format || 'wav');
+            if (state.config.audioEnabled && data.data && data.queue_item_id) {
+                state.lipSync?.stop();
+                state.currentAudioItemId = data.queue_item_id;
+                const playback = state.lipSync?.playFromBase64(data.data, data.format || 'wav');
+                playback?.catch((error) => {
+                    console.error('[音频] 播放失败:', error);
+                });
             }
             break;
 
@@ -459,6 +670,119 @@ function runBurstPreset(state) {
             if (factory) simulateLiveEvent(state, preset, factory());
         }, index * 280);
     });
+}
+
+function installDemoControls(state) {
+    window.livevtuberDemo = {
+        start: () => startDemoShowcase(state),
+        stop: () => stopDemoShowcase(state),
+        clear: () => {
+            stopDemoShowcase(state);
+            clearFeed(state);
+            renderSubtitle(state, '', 'speech', '小莓');
+            state.elements.subtitleBar?.classList.add('is-hidden');
+        },
+    };
+}
+
+function shouldAutoRunDemo(config) {
+    if (config.demoMode) return true;
+    const params = new URLSearchParams(window.location.search);
+    const demo = params.get('demo');
+    return demo === 'auto' || demo === 'autoplay';
+}
+
+function startDemoShowcase(state) {
+    stopDemoShowcase(state);
+    state.demoRunning = true;
+    state.demoRunId += 1;
+    const runId = state.demoRunId;
+    clearFeed(state);
+    runDemoSequence(state, runId);
+}
+
+function stopDemoShowcase(state) {
+    for (const timer of state.demoTimers) {
+        window.clearTimeout(timer);
+    }
+    state.demoTimers = [];
+    state.demoRunning = false;
+    state.demoRunId += 1;
+    state.lipSync?.stop();
+}
+
+async function runDemoSequence(state, runId) {
+    for (const scene of DEMO_SHOWCASE_TIMELINE) {
+        if (!isDemoRunActive(state, runId)) return;
+        await runDemoScene(state, scene, runId);
+        if (!isDemoRunActive(state, runId)) return;
+        await waitForDemo(state, getDemoScenePause(scene), runId);
+    }
+    if (isDemoRunActive(state, runId)) {
+        state.demoRunning = false;
+        state.demoTimers = [];
+    }
+}
+
+async function runDemoScene(state, scene, runId) {
+    if (typeof scene.run === 'function') {
+        scene.run(state);
+    }
+    if (scene.feed) {
+        pushFeedItem(state, normalizeEventPayload(scene.feed));
+    }
+    if (scene.emotion) {
+        applyDemoEmotion(state, scene.emotion);
+    }
+    if (scene.action) {
+        state.live2dManager?.playAction(scene.action);
+    }
+    if (scene.subtitle) {
+        emitLocalSubtitle(state, scene.subtitle, scene.subtitleMode || 'speech', scene.speakerName || '小莓');
+    }
+    if (scene.audio && state.lipSync) {
+        await state.lipSync.playFromUrl(scene.audio);
+        if (!isDemoRunActive(state, runId)) return;
+    }
+}
+
+function runDemoFeedBurst(state) {
+    DEMO_BURST_EVENTS.forEach((event, index) => {
+        const timer = window.setTimeout(() => {
+            pushFeedItem(state, normalizeEventPayload(event));
+        }, index * 420);
+        state.demoTimers.push(timer);
+    });
+}
+
+function getDemoScenePause(scene) {
+    if (scene.run && !scene.audio && !scene.subtitle) return 3600;
+    if (scene.feed && !scene.subtitle && !scene.audio) return 1200;
+    if (scene.audio) return 650;
+    return 1400;
+}
+
+function waitForDemo(state, ms, runId) {
+    return new Promise((resolve) => {
+        const timer = window.setTimeout(resolve, ms);
+        state.demoTimers.push(timer);
+        if (!isDemoRunActive(state, runId)) {
+            window.clearTimeout(timer);
+            resolve();
+        }
+    });
+}
+
+function isDemoRunActive(state, runId) {
+    return state.demoRunning && state.demoRunId === runId;
+}
+
+function applyDemoEmotion(state, key) {
+    const emotion = TEST_EMOTIONS[key];
+    if (!emotion || !state.live2dManager) return;
+    state.live2dManager.setEmotionParams(emotion.params, 0.55);
+    state.live2dManager.setIdleModulation(emotion.mod);
+    state.live2dManager.setFlutter(emotion.flutter);
 }
 
 function handleMicroExpression(state, data) {

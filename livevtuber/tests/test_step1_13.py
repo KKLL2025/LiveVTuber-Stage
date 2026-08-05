@@ -14,6 +14,8 @@ import json
 import shutil
 import asyncio
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import chromadb
@@ -46,6 +48,14 @@ def make_test_env(test_name: str):
 def cleanup():
     if os.path.exists(TEST_DIR):
         shutil.rmtree(TEST_DIR)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def clean_test_storage():
+    """Keep repeated pytest runs independent from prior test artifacts."""
+    cleanup()
+    yield
+    cleanup()
 
 
 # ========== 离线测试（不调 API） ==========
@@ -208,6 +218,10 @@ def test_save_to_semantic():
 # ========== 在线测试（调用真实 API） ==========
 
 
+@pytest.mark.skipif(
+    not os.getenv("DEEPSEEK_API_KEY"),
+    reason="需要显式配置 DEEPSEEK_API_KEY 才能运行真实 API 测试",
+)
 def test_full_consolidation_online():
     """完整流程：真实LLM调用 + 写入存储"""
     consol, episodic, semantic = make_test_env("online")
